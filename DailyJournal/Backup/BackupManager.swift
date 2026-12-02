@@ -63,9 +63,9 @@ final class BackupManager: ObservableObject {
     /// Called when the app goes to the background.
     func autoBackupIfNeeded() {
         guard isOn, GoogleAuth.shared.isSignedIn, !isWorking, hasNewEntries else { return }
-        var taskID = UIBackgroundTaskIdentifier.invalid
-        taskID = UIApplication.shared.beginBackgroundTask(withName: "Google Drive backup") {
-            UIApplication.shared.endBackgroundTask(taskID)
+        let background = BackgroundTask()
+        background.id = UIApplication.shared.beginBackgroundTask(withName: "Google Drive backup") {
+            MainActor.assumeIsolated { background.end() }
         }
         let leftAt = Date()
         Task {
@@ -74,7 +74,7 @@ final class BackupManager: ObservableObject {
                 await SyncMonitor.shared.waitForICloudUpload(since: leftAt, timeout: 10)
             }
             await backUpNow(automatic: true)
-            UIApplication.shared.endBackgroundTask(taskID)
+            background.end()
         }
     }
 
@@ -137,5 +137,18 @@ final class BackupManager: ObservableObject {
         let result = try await importer.importZip(at: local, progress: progress)
         AppLog.info("Restore done: \(result.imported) added, \(result.skippedDuplicates) skipped")
         return result
+    }
+}
+
+/// Holds a background task id so the expiry handler and the finished backup can both end it,
+/// and it is ended only once.
+@MainActor
+private final class BackgroundTask {
+    var id = UIBackgroundTaskIdentifier.invalid
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
