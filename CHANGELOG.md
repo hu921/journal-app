@@ -15,6 +15,13 @@ TestFlight: build N
 - Change two
 -->
 
+## PR #15: Fix Google Drive backup warning (2026-12-02)
+
+TestFlight: build 42
+
+- Fixes the Xcode warning "'taskID' mutated after capture by sendable closure" in BackupManager.
+- The background task for auto backup now ends exactly once.
+
 ## PR #13: Compact Logs rows (2026-11-16)
 
 TestFlight: build 40
