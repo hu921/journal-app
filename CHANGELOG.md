@@ -22,6 +22,12 @@ TestFlight: build 42
 - Fixes the Xcode warning "'taskID' mutated after capture by sendable closure" in BackupManager.
 - The background task for auto backup now ends exactly once.
 
+## PR #14: Thumbnail shows right after saving (2026-11-16)
+
+TestFlight: build 41
+
+- Logs: a new entry's photo thumbnail now shows as soon as you tap Done, instead of an empty grey circle.
+
 ## PR #13: Compact Logs rows (2026-11-16)
 
 TestFlight: build 40
